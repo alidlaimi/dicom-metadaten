@@ -1,0 +1,40 @@
+# SOUP-Liste
+
+SOUP (Software of Unknown Provenance) ist zugekaufte oder frei verfügbare Software, die nicht nach einem dokumentierten Medizinsoftware-Prozess für dieses Projekt entwickelt wurde. Die Liste folgt dem Vorbild von IEC 62304. Stand: 2026-12-30.
+
+## Teil der Anwendung
+
+| Paket | Version | Lizenz | Zweck | Folge bei einem Fehler |
+|---|---|---|---|---|
+| fo-dicom | 5.2.6 | MS-PL | DICOM-Dateien lesen; Testdaten erzeugen | Werte falsch gelesen |
+| .NET und ASP.NET Core Runtime | 10.0.16 | MIT | Laufzeit, Web-API, Dependency Injection | Ausfall der Anwendung |
+| Microsoft.EntityFrameworkCore.SqlServer | 10.0.16 | MIT | Datenbankzugriff und Migrationen | Daten falsch gespeichert oder gelesen |
+| Microsoft.AspNetCore.OpenApi | 10.0.16 | MIT | API-Beschreibung | Dokumentation falsch |
+| SQL Server 2022 (Developer Edition) | CU27 | proprietär | relationale Datenbank | Datenverlust oder Ausfall |
+| react, react-dom | 19.3.1 | MIT | Web-Oberfläche | Anzeige falsch |
+
+Die Developer Edition von SQL Server ist nur für Entwicklung und Test lizenziert, nicht für den produktiven Betrieb.
+
+## Nur für Entwicklung und Test
+
+Diese Werkzeuge sind nicht Teil der laufenden Anwendung.
+
+| Paket | Version | Lizenz | Zweck |
+|---|---|---|---|
+| xunit | 2.9.3 | Apache-2.0 | Testframework |
+| xunit.runner.visualstudio | 3.1.4 | Apache-2.0 | Tests mit `dotnet test` ausführen |
+| Microsoft.NET.Test.Sdk | 17.14.1 | MIT | Test-Infrastruktur |
+| coverlet.collector | 6.0.4 | MIT | Testabdeckung messen |
+| Testcontainers.MsSql | 4.17.0 | MIT | SQL Server für Integrationstests |
+| Microsoft.AspNetCore.Mvc.Testing | 10.0.16 | MIT | API-Tests im Speicher |
+| typescript | 7.1.2 | Apache-2.0 | Typprüfung |
+| vite | 8.4.6 | MIT | Frontend bauen |
+| oxlint | 1.100.0 | MIT | Frontend-Code prüfen |
+
+## Bekannte Schwachstellen
+
+Geprüft am 2026-12-30 mit `dotnet list package --vulnerable --include-transitive` und `npm audit`: keine gemeldet. Diese Prüfung findet nur Schwachstellen, die in den Datenbanken von NuGet und npm erfasst sind. SQL Server und die .NET-Laufzeit deckt sie nicht ab. Bekannte funktionale Fehler (Anomalien) der Pakete wurden nicht systematisch ausgewertet.
+
+## Pflege
+
+Die Liste führt nur direkt eingebundene Pakete. Die Versionen der indirekten npm-Pakete stehen in `web/package-lock.json`. Bei jedem neuen oder aktualisierten Paket wird die Liste angepasst.

@@ -1,0 +1,85 @@
+# Anforderungen
+
+Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code. Das Projekt orientiert sich an IEC 62304, ist aber **nicht konform** und **kein Medizinprodukt**.
+
+## Regeln
+
+- Jede Anforderung hat eine feste ID. IDs werden nie neu vergeben.
+- Jede Anforderung ist durch mindestens einen automatischen Test prüfbar. Die CI kontrolliert das ab M6.
+- **xUnit-Tests** nennen ihre Anforderung mit `[Trait("Requirement", "REQ-xxx")]`, **Vitest- und Playwright-Tests** mit `[REQ-xxx]` im Testnamen.
+
+## Übersicht
+
+| ID | Anforderung | Testebene |
+|---|---|---|
+| REQ-001 | Eine gültige DICOM-Datei wird eingelesen. | Unit |
+| REQ-002 | Patientendaten werden vor dem Speichern pseudonymisiert. | Unit, Integration |
+| REQ-003 | Dieselbe Instanz wird nicht doppelt gespeichert. | Integration |
+| REQ-004 | Dateien ohne Pflicht-Tags werden mit Grund abgelehnt. | Unit, Integration |
+| REQ-005 | Studien sind nach Modalität, Körperregion und Datum filterbar. | API |
+| REQ-006 | Nur ausdrücklich erlaubte Tags werden gespeichert. | Unit, Integration |
+| REQ-007 | Pseudonyme sind stabil und hängen von einem geheimen Salt ab. | Unit, API |
+| REQ-008 | StudyDate und UIDs bleiben unverändert. | Unit, Integration |
+| REQ-009 | Unlesbare Dateien brechen den Import nicht ab. | Integration |
+| REQ-010 | Jeder Import liefert einen vollständigen Bericht. | Integration |
+| REQ-011 | Widersprüchliche Zuordnungen werden abgelehnt. | Integration |
+| REQ-012 | Studien, Serien und Instanzen sind über die API abrufbar. | API |
+| REQ-013 | Ungültige Eingaben werden verständlich zurückgewiesen. | API |
+| REQ-014 | Logs und Fehlermeldungen enthalten keine Patientendaten. | Unit, Integration |
+| REQ-015 | Import, Suche und Detail sind über die Web-Oberfläche bedienbar. | Frontend, E2E |
+
+## Prüfkriterien
+
+**REQ-001 – Einlesen.** Aus einer gültigen Datei werden diese Werte korrekt gelesen: Study, Series und SOP Instance UID, Modality, BodyPartExamined, StudyDate, Manufacturer, Rows, Columns und SliceThickness. Fehlt ein optionaler Wert, bleibt er leer, und die Datei gilt weiterhin als gültig.
+
+**REQ-002 – Pseudonymisierung.** Die PatientID wird durch ein Pseudonym ersetzt. Name, Geburtsdatum und alle übrigen identifizierenden Werte werden verworfen. Kein solcher Wert aus den Testdaten kommt im Ergebnis des Einlesens oder in der Datenbank vor.
+
+**REQ-003 – Keine Doppelungen.** Eine Datei mit bereits gespeicherter SOP Instance UID wird übersprungen. Ein zweiter Import derselben Dateien ändert die Anzahl der Datensätze nicht.
+
+**REQ-004 – Pflicht-Tags.** Pflicht sind PatientID, StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID und Modality. Fehlt eines oder ist es leer, wird die Datei abgelehnt. Der Grund nennt das fehlende Tag und wird protokolliert.
+
+**REQ-005 – Filter.** Die Filter Modalität, Körperregion, Datum von und Datum bis wirken einzeln und kombiniert. Beide Datumsgrenzen sind eingeschlossen. Studien ohne Datum erscheinen nicht, sobald ein Datumsfilter gesetzt ist.
+
+**REQ-006 – Positivliste.** Gespeichert werden nur die Werte aus der Tabelle «Erlaubte Tags». Jedes andere Tag wird verworfen, auch Freitext, private Tags und verschachtelte Sequenzen. Ein zusätzliches, unbekanntes Tag verändert das Ergebnis nicht.
+
+**REQ-007 – Pseudonyme.** Dieselbe PatientID ergibt mit demselben Salt immer dasselbe Pseudonym, mit einem anderen Salt ein anderes. Verschiedene PatientIDs der Testdaten ergeben verschiedene Pseudonyme. Ohne konfiguriertes Salt startet die Anwendung nicht.
+
+**REQ-008 – Unveränderte Werte.** StudyDate sowie Study, Series und SOP Instance UID stimmen nach dem Speichern exakt mit der Datei überein. Das ist eine bewusste Abweichung von DICOM PS3.15, siehe [risiken.md](risiken.md).
+
+**REQ-009 – Robustheit.** Eine Datei, die kein lesbares DICOM enthält, wird mit Grund abgelehnt. Alle übrigen Dateien desselben Imports werden normal verarbeitet.
+
+**REQ-010 – Import-Bericht.** Der Bericht nennt die Anzahl eingelesener, übersprungener und abgelehnter Dateien. Die Summe entspricht der Anzahl verarbeiteter Dateien. Jede übersprungene und jede abgelehnte Datei ist mit Grund aufgeführt.
+
+**REQ-011 – Eindeutige Zuordnung.** Jede Instanz gehört zu genau einer Serie, jede Serie zu genau einer Studie, jede Studie zu genau einem Pseudonym. Eine Datei wird mit Grund abgelehnt, wenn ihre Studie bereits zu einem anderen Pseudonym oder ihre Serie bereits zu einer anderen Studie gehört.
+
+**REQ-012 – Abruf.** Die API liefert die Studienliste seitenweise mit Gesamtzahl, eine Studie mit ihren Serien und eine Serie mit ihren Instanzen. Eine unbekannte ID ergibt den Status 404.
+
+**REQ-013 – Eingabeprüfung.** Ein ungültiges Datum, «Datum von» nach «Datum bis» oder eine ungültige Seitenangabe ergibt den Status 400 im Format ProblemDetails. Die Antwort nennt das betroffene Feld.
+
+**REQ-014 – Keine Patientendaten in Meldungen.** Weder Logs noch Ablehnungsgründe noch Fehlerantworten enthalten identifizierende Tag-Werte aus den Testdaten. Logs enthalten auch keine Dateinamen, weil diese Patientennamen enthalten können.
+
+**REQ-015 – Oberfläche.** Im Browser lässt sich eine Datei importieren, der Bericht ansehen, die Studie über Filter finden und ihr Detail öffnen. Während des Ladens und bei Fehlern erscheint eine verständliche Meldung.
+
+## Erlaubte Tags
+
+| Tag | Name | Pflicht | Gespeichert |
+|---|---|---|---|
+| (0010,0020) | PatientID | ja | nur als Pseudonym |
+| (0020,000D) | StudyInstanceUID | ja | unverändert |
+| (0020,000E) | SeriesInstanceUID | ja | unverändert |
+| (0008,0018) | SOPInstanceUID | ja | unverändert |
+| (0008,0060) | Modality | ja | unverändert |
+| (0018,0015) | BodyPartExamined | nein | unverändert |
+| (0008,0020) | StudyDate | nein | unverändert |
+| (0008,0070) | Manufacturer | nein | unverändert |
+| (0028,0010) | Rows | nein | unverändert |
+| (0028,0011) | Columns | nein | unverändert |
+| (0018,0050) | SliceThickness | nein | unverändert |
+
+Das **Geburtsdatum wird ganz verworfen** und nicht auf das Jahr vergröbert, weil keine Anforderung das Jahr braucht.
+
+## Software-Sicherheitsklasse (fiktiv)
+
+Die Software wird fiktiv der **Klasse A** nach IEC 62304 zugeordnet. Sie durchsucht nur technische Metadaten, zeigt keine Bilder an und liefert keine Grundlage für Diagnose oder Behandlung. Ein Fehler könnte deshalb zu einem falschen Suchergebnis führen, aber nach dieser Annahme nicht zu einer Verletzung oder Gesundheitsschädigung.
+
+Bei einem echten Produkt müsste diese Einordnung aus der Zweckbestimmung und einem Risikomanagement nach ISO 14971 hervorgehen.

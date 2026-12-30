@@ -1,0 +1,222 @@
+[
+  {
+    "path": "01-valid/study-01/series-1/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-01/series-1/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-01/series-1/instance-03.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-01/series-2/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-01/series-2/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-01/series-2/instance-03.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-02/series-1/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-02/series-1/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-02/series-2/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-02/series-2/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-03/series-1/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-03/series-1/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-03/series-1/instance-03.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-03/series-2/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-03/series-2/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-03/series-2/instance-03.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-04/series-1/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-04/series-1/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-04/series-2/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-04/series-2/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-05/series-1/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-05/series-1/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-05/series-2/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-05/series-2/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-06/series-1/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-06/series-1/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-06/series-2/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-06/series-2/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-07/series-1/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-07/series-1/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-07/series-2/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-07/series-2/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-08/series-1/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-08/series-1/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-08/series-2/instance-01.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "01-valid/study-08/series-2/instance-02.dcm",
+    "expected": "imported",
+    "reason": null
+  },
+  {
+    "path": "02-faulty/duplicate-instance.dcm",
+    "expected": "skipped",
+    "reason": "SOP Instance UID already exists"
+  },
+  {
+    "path": "02-faulty/missing-patient-id.dcm",
+    "expected": "rejected",
+    "reason": "Required tag missing: PatientID"
+  },
+  {
+    "path": "02-faulty/missing-study-instance-uid.dcm",
+    "expected": "rejected",
+    "reason": "Required tag missing: StudyInstanceUID"
+  },
+  {
+    "path": "02-faulty/missing-series-instance-uid.dcm",
+    "expected": "rejected",
+    "reason": "Required tag missing: SeriesInstanceUID"
+  },
+  {
+    "path": "02-faulty/missing-sop-instance-uid.dcm",
+    "expected": "rejected",
+    "reason": "Required tag missing: SOPInstanceUID"
+  },
+  {
+    "path": "02-faulty/missing-modality.dcm",
+    "expected": "rejected",
+    "reason": "Required tag missing: Modality"
+  },
+  {
+    "path": "02-faulty/conflicting-patient.dcm",
+    "expected": "rejected",
+    "reason": "Study belongs to a different patient"
+  },
+  {
+    "path": "02-faulty/not-a-dicom-file.dcm",
+    "expected": "rejected",
+    "reason": "Not a readable DICOM file"
+  }
+]
