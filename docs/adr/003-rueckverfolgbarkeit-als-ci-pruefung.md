@@ -16,7 +16,7 @@ Nach dem Vorbild von IEC 62304 soll für jede Anforderung nachvollziehbar sein, 
   - eine verlangte Testebene fehlt,
   - ein zugeordneter Test fehlschlägt,
   - ein Test auf eine unbekannte Anforderung verweist oder
-  - die Matrix veraltet ist.
+  - die Matrix oder die Kennzahlen im README veraltet sind.
 - Übersprungene Tests zählen nicht als Nachweis.
 - Die Matrix enthält weder Datum noch Laufzeiten, damit sie sich nur ändert, wenn sich Anforderungen oder Tests ändern.
 

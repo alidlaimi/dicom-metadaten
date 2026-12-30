@@ -28,13 +28,14 @@ Full-Stack-Anwendung, die Metadaten aus DICOM-Dateien einliest, pseudonymisiert,
 - **Alles lokal starten:** `powershell -ExecutionPolicy Bypass -File scripts/start.ps1` (Datenbank, Migrationen, API und Oberfläche; http://localhost:5173, Swagger unter http://localhost:5184/swagger)
 - Nur die Datenbank: `docker compose up -d --wait db`, stoppen mit `docker compose down`
 - **Alles in Containern:** `docker compose up -d --build --wait`, dann http://localhost:8080 (nutzt dieselbe Datenbank wie `start.ps1`)
-- **Vor jedem Commit:** `powershell -ExecutionPolicy Bypass -File scripts/verify.ps1` (alle Tests und Rückverfolgbarkeit; mit `-Update` wird `docs/rueckverfolgbarkeit.md` erneuert)
+- **Vor jedem Commit:** `powershell -ExecutionPolicy Bypass -File scripts/verify.ps1` (alle Tests und Rückverfolgbarkeit; mit `-Update` werden `docs/rueckverfolgbarkeit.md` und die Kennzahlen im `README.md` erneuert)
 - Container testen: `node scripts/test-containers.mjs` (eigenes Compose-Projekt, zufällige Passwörter)
 - Backend: `dotnet build`, `dotnet test` (die Infrastructure- und die API-Tests brauchen ein laufendes Docker)
 - Migration anlegen: `dotnet tool restore`, dann `dotnet ef migrations add <Name> --project src/Dicom.Infrastructure` (lokales Tool, keine Verbindung nötig)
 - Testdaten neu erzeugen: `dotnet run --project tools/GenerateTestData`
 - Frontend, im Ordner `web`: `npm ci`, `npm run build`, `npm run lint`, `npm test` (Vitest), `npm run test:e2e` (Playwright; braucht Docker und einmalig `npx playwright install chromium`)
 - Nach einer Änderung an der API: `powershell -ExecutionPolicy Bypass -File scripts/update-api-types.ps1` (erneuert `web/openapi.json` und `web/src/api/schema.d.ts`, beide nie von Hand ändern)
+- Screenshots für das README erneuern, im Ordner `web`: `npm run screenshots` (eigene Datenbank wie bei den E2E-Tests)
 
 ## Arbeitsregeln
 

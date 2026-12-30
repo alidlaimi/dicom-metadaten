@@ -3,6 +3,9 @@ namespace Traceability.Tests;
 /// <summary>Runs the whole check with small result files in the formats of xUnit, Vitest and Playwright.</summary>
 public sealed class TraceabilityCheckTests : IDisposable
 {
+    private const string MetricsStart = "<!-- metrics:start (written by scripts/verify.ps1 -Update, checked by the CI) -->";
+    private const string MetricsEnd = "<!-- metrics:end -->";
+
     private readonly string _root = Directory.CreateTempSubdirectory("traceability-").FullName;
     private readonly StringWriter _output = new();
 
@@ -23,6 +26,8 @@ public sealed class TraceabilityCheckTests : IDisposable
 
         Write("artifacts/test-results/frontend.json", Vitest("passed"));
         Write("artifacts/test-results/e2e.json", Playwright("expected", "passed"));
+        Write("artifacts/test-results/Traceability.Tests.xml", Xunit("Pass"));
+        Write("README.md", $"# Title\n\n{MetricsStart}\n{MetricsEnd}\n\nMore text.\n");
     }
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
@@ -53,7 +58,49 @@ public sealed class TraceabilityCheckTests : IDisposable
         Assert.Contains("ist veraltet", _output.ToString());
     }
 
+    [Fact]
+    public void Update_WritesTheKeyFiguresAndKeepsTheRestOfTheReadme()
+    {
+        Run(update: true);
+
+        // Three times 3 cases from xUnit, one each from Vitest and Playwright. The tool tests are not in the sum.
+        Assert.Equal(
+            $"""
+            # Title
+
+            {MetricsStart}
+            | Anforderungen mit Nachweis | Unit | Integration | API | Frontend | E2E | Tests der Anwendung | Tests der Nachweis-Prüfung |
+            |---|---|---|---|---|---|---|---|
+            | **2 von 2 (100 %)** | 3 | 3 | 3 | 1 | 1 | **11** | 3 |
+            {MetricsEnd}
+
+            More text.
+
+            """.ReplaceLineEndings("\n"),
+            File.ReadAllText(ReadmePath));
+    }
+
+    [Fact]
+    public void WrongKeyFigureInTheReadme_Fails()
+    {
+        Run(update: true);
+        File.WriteAllText(ReadmePath, File.ReadAllText(ReadmePath).Replace("**11**", "**12**"));
+
+        Assert.Equal(1, Run());
+        Assert.Contains("README.md: Die Kennzahlen stimmen nicht", _output.ToString());
+        Assert.DoesNotContain("rueckverfolgbarkeit.md ist veraltet", _output.ToString());
+    }
+
+    [Fact]
+    public void ReadmeWithoutMarkers_Fails()
+    {
+        Write("README.md", "# Title");
+
+        AssertFails("README.md: Die Markierungen für die Kennzahlen fehlen.");
+    }
+
     [Theory]
+    [InlineData("Traceability.Tests.xml", "Nachweis-Prüfung")]
     [InlineData("Dicom.Core.Tests.xml", "Unit")]
     [InlineData("frontend.json", "Frontend")]
     [InlineData("e2e.json", "E2E")]
@@ -107,6 +154,8 @@ public sealed class TraceabilityCheckTests : IDisposable
     }
 
     private string MatrixPath => Path.Combine(_root, "docs", "rueckverfolgbarkeit.md");
+
+    private string ReadmePath => Path.Combine(_root, "README.md");
 
     private int Run(bool update = false) => TraceabilityCheck.Run(_root, update, _output);
 

@@ -1,5 +1,5 @@
 # Runs all tests and then checks the traceability, like the CI. Requires Docker.
-# With -Update, docs/rueckverfolgbarkeit.md is written instead of compared.
+# With -Update, docs/rueckverfolgbarkeit.md and the key figures in README.md are written instead of compared.
 param([switch]$Update)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
