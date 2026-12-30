@@ -203,6 +203,30 @@ public sealed class ImportServiceTests(SqlServerFixture server, ITestOutputHelpe
         Assert.Equal((1, 4, 0), (report.Imported, report.Skipped, report.Rejected));
     }
 
+    /// <summary>One file has no DICOM content, or another program has locked it. The next file is still imported.</summary>
+    [Theory]
+    [Trait("Requirement", "REQ-009")]
+    [InlineData(false, "Not a readable DICOM file")]
+    [InlineData(true, "File could not be opened")]
+    public async Task UnreadableFile_IsRejectedAndTheImportContinues(bool isLocked, string reason)
+    {
+        await WriteFileAsync("1.dcm");
+        await WriteFileAsync("2.dcm");
+        var unreadable = Path.Combine(_folder, "1.dcm");
+        if (!isLocked)
+        {
+            await File.WriteAllTextAsync(unreadable, "This is not a DICOM file.");
+        }
+
+        await using var exclusive = isLocked
+            ? new FileStream(unreadable, FileMode.Open, FileAccess.ReadWrite, FileShare.None)
+            : null;
+
+        var report = await ImportAsync(_folder);
+
+        Assert.Equal((ImportOutcome.Rejected, reason), (report.Files[0].Outcome, report.Files[0].Reason));
+        Assert.Equal(ImportOutcome.Imported, report.Files[1].Outcome);
+    }
 
     [Fact]
     [Trait("Requirement", "REQ-001")]
