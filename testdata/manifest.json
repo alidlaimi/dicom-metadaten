@@ -215,6 +215,11 @@
     "reason": "Study belongs to a different patient"
   },
   {
+    "path": "02-faulty/conflicting-series.dcm",
+    "expected": "rejected",
+    "reason": "Series belongs to a different study"
+  },
+  {
     "path": "02-faulty/not-a-dicom-file.dcm",
     "expected": "rejected",
     "reason": "Not a readable DICOM file"

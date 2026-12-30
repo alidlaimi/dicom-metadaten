@@ -64,6 +64,12 @@ await SaveWithoutAsync(DicomTag.Modality, 105, "missing-modality");
 await SaveAsync(CreateDataset(first with { Patient = patients[1] }, 1, 99),
     "02-faulty/conflicting-patient.dcm", "rejected", "Study belongs to a different patient");
 
+// Study 3 with its correct patient, but the series UID already belongs to study 1.
+var conflictingSeries = CreateDataset(studies[2], 1, 99);
+conflictingSeries.AddOrUpdate(DicomTag.SeriesInstanceUID, CreateUid("series/1/1"));
+await SaveAsync(conflictingSeries, "02-faulty/conflicting-series.dcm",
+    "rejected", "Series belongs to a different study");
+
 const string notDicomPath = "02-faulty/not-a-dicom-file.dcm";
 await File.WriteAllTextAsync(PrepareTarget(notDicomPath), "This is not a DICOM file.\n");
 manifest.Add(new ManifestEntry(notDicomPath, "rejected", "Not a readable DICOM file"));

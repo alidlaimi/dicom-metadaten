@@ -30,13 +30,13 @@ Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code.
 
 ## Prüfkriterien
 
-**REQ-001 – Einlesen.** Aus einer gültigen Datei werden diese Werte korrekt gelesen: Study, Series und SOP Instance UID, Modality, BodyPartExamined, StudyDate, Manufacturer, Rows, Columns und SliceThickness. Fehlt ein optionaler Wert, bleibt er leer, und die Datei gilt weiterhin als gültig.
+**REQ-001 – Einlesen.** Aus einer gültigen Datei werden diese Werte korrekt gelesen: Study, Series und SOP Instance UID, Modality, BodyPartExamined, StudyDate, Manufacturer, Rows, Columns und SliceThickness. Fehlt ein optionaler Wert, bleibt er leer, und die Datei gilt weiterhin als gültig. Ist ein optionaler Wert ungültig, zum Beispiel das StudyDate «20251399», bleibt er ebenfalls leer und die Datei gültig. Das Ergebnis enthält dann einen Hinweis mit dem Tag-Namen, nie mit dem Wert.
 
 **REQ-002 – Pseudonymisierung.** Die PatientID wird durch ein Pseudonym ersetzt. Name, Geburtsdatum und alle übrigen identifizierenden Werte werden verworfen. Kein solcher Wert aus den Testdaten kommt im Ergebnis des Einlesens oder in der Datenbank vor.
 
 **REQ-003 – Keine Doppelungen.** Eine Datei mit bereits gespeicherter SOP Instance UID wird übersprungen. Ein zweiter Import derselben Dateien ändert die Anzahl der Datensätze nicht.
 
-**REQ-004 – Pflicht-Tags.** Pflicht sind PatientID, StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID und Modality. Fehlt eines oder ist es leer, wird die Datei abgelehnt. Der Grund nennt das fehlende Tag und wird protokolliert.
+**REQ-004 – Pflicht-Tags.** Pflicht sind PatientID, StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID und Modality. Fehlt eines, ist es leer oder hat es ein ungültiges Format, wird die Datei abgelehnt. Der Grund nennt das betroffene Tag und wird protokolliert.
 
 **REQ-005 – Filter.** Die Filter Modalität, Körperregion, Datum von und Datum bis wirken einzeln und kombiniert. Beide Datumsgrenzen sind eingeschlossen. Studien ohne Datum erscheinen nicht, sobald ein Datumsfilter gesetzt ist.
 
@@ -75,6 +75,8 @@ Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code.
 | (0028,0010) | Rows | nein | unverändert |
 | (0028,0011) | Columns | nein | unverändert |
 | (0018,0050) | SliceThickness | nein | unverändert |
+
+Wie die Pseudonymisierung funktioniert und welche identifizierenden Tags betroffen sind, steht in [pseudonymisierung.md](pseudonymisierung.md).
 
 Das **Geburtsdatum wird ganz verworfen** und nicht auf das Jahr vergröbert, weil keine Anforderung das Jahr braucht.
 

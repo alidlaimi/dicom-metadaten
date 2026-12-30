@@ -17,11 +17,11 @@ Full-Stack-Anwendung, die Metadaten aus DICOM-Dateien einliest, pseudonymisiert,
 - `tests/Dicom.Core.Tests`, `tests/Dicom.Infrastructure.Tests`, `tests/Dicom.Api.Tests`
 - `web/`: Frontend
 - `tools/GenerateTestData`: erzeugt die synthetischen Dateien in `testdata/`; `testdata/manifest.json` nennt das erwartete Import-Ergebnis
-- `docs/anforderungen.md`, `docs/soup.md`, `docs/risiken.md`: bei Änderungen mitpflegen
+- `docs/anforderungen.md`, `docs/soup.md`, `docs/risiken.md`, `docs/pseudonymisierung.md`: bei Änderungen mitpflegen
 
 ## Befehle
 
-- Einmalig einrichten: `powershell -ExecutionPolicy Bypass -File scripts/setup.ps1`
+- Einrichten, auch nach neuen Schlüsseln in `.env.example`: `powershell -ExecutionPolicy Bypass -File scripts/setup.ps1` (ergänzt nur fehlende Schlüssel, gibt nichts aus)
 - Datenbank starten und stoppen: `docker compose up -d --wait`, `docker compose down`
 - Backend: `dotnet build`, `dotnet test` (die Infrastructure-Tests brauchen ein laufendes Docker), `dotnet run --project src/Dicom.Api`
 - Testdaten neu erzeugen: `dotnet run --project tools/GenerateTestData`

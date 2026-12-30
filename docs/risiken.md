@@ -37,3 +37,4 @@ Das Restrisiko ist hier nur tragbar, weil alle Daten synthetisch sind. Für echt
 - **Gleiche PatientID in mehreren Spitälern (RISK-05):** Zwei Personen mit derselben PatientID erhalten dasselbe Pseudonym. Für mehrere Quellen müsste die Quelle in das Pseudonym einfliessen.
 - **Dateinamen im Import-Bericht (RISK-03):** Der Bericht nennt Dateinamen, damit abgelehnte Dateien auffindbar sind. Enthält ein Dateiname einen Patientennamen, sieht ihn die Person, die importiert.
 - **Keine Anmeldung:** Zugriffsschutz ist nicht Teil des Projekts. Die Anwendung ist nur für den lokalen Betrieb gedacht.
+- **Abgeschnittene Dateien (RISK-07):** Bricht eine Datei erst nach den Pflicht-Tags ab, kann sie als gültig gelten. Dahinter liegende optionale Werte fehlen dann ohne Hinweis. DICOM-Dateien enthalten keine Prüfsumme, an der sich das sicher erkennen liesse.
