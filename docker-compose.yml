@@ -1,0 +1,25 @@
+name: dicom-metadaten
+
+services:
+  db:
+    # Keep this tag in sync with tests/Dicom.Infrastructure.Tests/SqlServerSmokeTests.cs
+    image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${DB_SA_PASSWORD:?Run scripts/setup.ps1 first}
+    ports:
+      # Reachable from this computer only, not from the network.
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - db-data:/var/opt/mssql
+    healthcheck:
+      # "$$" is resolved inside the container, so the password does not appear in this file.
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -b -Q 'SELECT 1' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+volumes:
+  db-data:

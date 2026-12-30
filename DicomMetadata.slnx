@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dicom.Api/Dicom.Api.csproj" />
+    <Project Path="src/Dicom.Core/Dicom.Core.csproj" />
+    <Project Path="src/Dicom.Infrastructure/Dicom.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dicom.Api.Tests/Dicom.Api.Tests.csproj" />
+    <Project Path="tests/Dicom.Core.Tests/Dicom.Core.Tests.csproj" />
+    <Project Path="tests/Dicom.Infrastructure.Tests/Dicom.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>
