@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The jobs can only read the code. There are no secrets: all passwords are created at random during the run.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# All actions are pinned to a commit SHA, because a tag could be moved to other code later.
+jobs:
+  test:
+    name: Tests and traceability
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.x
+
+      - name: Build backend
+        run: dotnet build DicomMetadata.slnx
+
+      - name: Unit, integration and API tests
+        run: dotnet test DicomMetadata.slnx --no-build
+
+      - name: Check that the TypeScript types match openapi.json
+        working-directory: tools/GenerateApiTypes
+        run: |
+          npm ci
+          npm run check
+
+      - name: Install frontend
+        working-directory: web
+        run: npm ci
+
+      - name: Lint, type check and build frontend
+        working-directory: web
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Frontend tests (Vitest)
+        working-directory: web
+        run: npm test
+
+      - name: E2E tests (Playwright)
+        working-directory: web
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
+      - name: Check traceability
+        run: dotnet run --project tools/Traceability
+
+      - name: Show the matrix in the summary of this run
+        run: cat docs/rueckverfolgbarkeit.md >> "$GITHUB_STEP_SUMMARY"
+
+  containers:
+    name: Containers
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.x
+      - name: Build, start and test api, web and db
+        run: node scripts/test-containers.mjs
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # The whole history, not only the last commit
+      - name: Scan the history with gitleaks v8.30.1
+        run: >
+          docker run --rm --volume "$PWD:/repo:ro"
+          ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --verbose --no-banner

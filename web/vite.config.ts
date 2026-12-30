@@ -13,5 +13,8 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
+    // The traceability check reads the JSON file.
+    reporters: ['default', 'json'],
+    outputFile: { json: '../artifacts/test-results/frontend.json' },
   },
 })

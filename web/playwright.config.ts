@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: 'e2e',
   // One after the other, because all tests share one database.
   workers: 1,
+  // The traceability check reads the JSON file.
+  reporter: [['list'], ['json', { outputFile: '../artifacts/test-results/e2e.json' }]],
   forbidOnly: !!process.env.CI,
   globalSetup: './e2e/global-setup.ts',
   use: { baseURL: webUrl, locale: 'de-CH', screenshot: 'only-on-failure' },

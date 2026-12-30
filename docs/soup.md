@@ -13,6 +13,7 @@ SOUP (Software of Unknown Provenance) ist zugekaufte oder frei verfügbare Softw
 | Swashbuckle.AspNetCore.SwaggerUI | 11.0.1 | MIT | Swagger-Oberfläche, nur in der Entwicklungsumgebung | Dokumentation nicht bedienbar |
 | Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore | 10.0.16 | MIT | Datenbank-Prüfung für `/health` | Ausfall wird nicht gemeldet |
 | SQL Server 2022 (Developer Edition) | CU27 | proprietär | relationale Datenbank | Datenverlust oder Ausfall |
+| nginx (Image nginx-unprivileged) | 1.30.6 | BSD-2-Clause (nginx), Apache-2.0 (Image) | Web-Oberfläche ausliefern, `/api` weiterleiten | Oberfläche nicht erreichbar |
 | react, react-dom | 19.3.1 | MIT | Web-Oberfläche | Anzeige falsch |
 | react-router | 7.18.8 | MIT | Seiten und URL der Web-Oberfläche | Falsche Seite oder falscher Filter |
 
@@ -32,6 +33,10 @@ Diese Werkzeuge sind nicht Teil der laufenden Anwendung.
 | Microsoft.AspNetCore.Mvc.Testing | 10.0.16 | MIT | API-Tests im Speicher |
 | Microsoft.EntityFrameworkCore.Design | 10.0.16 | MIT | Migrationen anlegen |
 | dotnet-ef (lokales Tool) | 10.0.16 | MIT | Migrationen anlegen |
+| XunitXml.TestLogger | 8.1.0 | MIT | Testresultate mit Traits schreiben |
+| gitleaks | 8.30.1 | MIT | Geheimnisse in der Git-Historie suchen |
+| Node.js (Image) | 22.24.0 | MIT | Frontend im Container bauen |
+| .NET SDK (Image) | 10.0.405 | MIT | API im Container bauen |
 | typescript | 7.1.2 | Apache-2.0 | Typprüfung |
 | vite | 8.4.6 | MIT | Frontend bauen |
 | vitest | 5.1.2 | MIT | Frontend-Tests |
@@ -44,7 +49,7 @@ Diese Werkzeuge sind nicht Teil der laufenden Anwendung.
 
 ## Bekannte Schwachstellen
 
-Geprüft am 2026-12-30 mit `dotnet list package --vulnerable --include-transitive` und `npm audit`: keine gemeldet. Diese Prüfung findet nur Schwachstellen, die in den Datenbanken von NuGet und npm erfasst sind. SQL Server und die .NET-Laufzeit deckt sie nicht ab. Bekannte funktionale Fehler (Anomalien) der Pakete wurden nicht systematisch ausgewertet.
+Geprüft am 2026-12-30 mit `dotnet list package --vulnerable --include-transitive` und `npm audit`: keine gemeldet. Diese Prüfung findet nur Schwachstellen, die in den Datenbanken von NuGet und npm erfasst sind. SQL Server, nginx, die .NET-Laufzeit und die Container-Images deckt sie nicht ab. Bekannte funktionale Fehler (Anomalien) der Pakete wurden nicht systematisch ausgewertet.
 
 ## Pflege
 

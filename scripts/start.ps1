@@ -1,4 +1,4 @@
-# Starts database, API and web interface with one command. Stop everything except the database with Ctrl+C.
+# Starts database, API and web interface for development with one command. Stop everything except the database with Ctrl+C.
 # The secrets go from .env into the API process only. They are never displayed.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -14,7 +14,8 @@ foreach ($port in 5184, 5173) {
 
 & (Join-Path $PSScriptRoot 'setup.ps1')
 
-docker compose --project-directory $root up -d --wait
+# Only the database: the api and web containers would run in addition to the processes started below.
+docker compose --project-directory $root up -d --wait db
 if ($LASTEXITCODE -ne 0) {
     Write-Host 'The database did not start. Is Docker Desktop running?'
     exit 1

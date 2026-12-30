@@ -38,6 +38,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (response.ok) return (await response.json()) as T
 
+  // The web server itself refuses very large uploads, before they reach the API.
+  if (response.status === 413) throw new ApiError('invalid', { files: ['Request body too large'] })
+
   // The API always answers errors with ProblemDetails. Anything else comes from the proxy in front of it.
   const isProblem = response.headers.get('content-type')?.startsWith('application/problem+json')
   if (!isProblem) throw new ApiError('unreachable')

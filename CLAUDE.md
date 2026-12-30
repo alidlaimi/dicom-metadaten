@@ -16,6 +16,8 @@ Full-Stack-Anwendung, die Metadaten aus DICOM-Dateien einliest, pseudonymisiert,
 - `src/Dicom.Api`: Web-API
 - `tests/Dicom.Core.Tests`, `tests/Dicom.Infrastructure.Tests`, `tests/Dicom.Api.Tests`
 - `web/`: Frontend (`src/pages` Seiten, `src/api` Zugriff auf die API, `src/translations.ts` deutsche Texte, `e2e` Playwright)
+- `tools/Traceability`: prüft die Testresultate gegen `docs/anforderungen.md` und schreibt `docs/rueckverfolgbarkeit.md` (nie von Hand ändern), siehe ADR 003
+- `.github/workflows/ci.yml`: Tests, Container und gitleaks. Actions nur mit festem Commit-SHA, nur Leserechte, keine GitHub-Secrets
 - `tools/GenerateApiTypes`: erzeugt die TypeScript-Typen, getrennt von `web/` wegen TypeScript 5
 - `tools/GenerateTestData`: erzeugt die synthetischen Dateien in `testdata/`; `testdata/manifest.json` nennt das erwartete Import-Ergebnis
 - `docs/anforderungen.md`, `docs/soup.md`, `docs/risiken.md`, `docs/pseudonymisierung.md`: bei Änderungen mitpflegen
@@ -24,7 +26,10 @@ Full-Stack-Anwendung, die Metadaten aus DICOM-Dateien einliest, pseudonymisiert,
 
 - Einrichten, auch nach neuen Schlüsseln in `.env.example`: `powershell -ExecutionPolicy Bypass -File scripts/setup.ps1` (ergänzt nur fehlende Schlüssel, gibt nichts aus)
 - **Alles lokal starten:** `powershell -ExecutionPolicy Bypass -File scripts/start.ps1` (Datenbank, Migrationen, API und Oberfläche; http://localhost:5173, Swagger unter http://localhost:5184/swagger)
-- Datenbank starten und stoppen: `docker compose up -d --wait`, `docker compose down`
+- Nur die Datenbank: `docker compose up -d --wait db`, stoppen mit `docker compose down`
+- **Alles in Containern:** `docker compose up -d --build --wait`, dann http://localhost:8080 (nutzt dieselbe Datenbank wie `start.ps1`)
+- **Vor jedem Commit:** `powershell -ExecutionPolicy Bypass -File scripts/verify.ps1` (alle Tests und Rückverfolgbarkeit; mit `-Update` wird `docs/rueckverfolgbarkeit.md` erneuert)
+- Container testen: `node scripts/test-containers.mjs` (eigenes Compose-Projekt, zufällige Passwörter)
 - Backend: `dotnet build`, `dotnet test` (die Infrastructure- und die API-Tests brauchen ein laufendes Docker)
 - Migration anlegen: `dotnet tool restore`, dann `dotnet ef migrations add <Name> --project src/Dicom.Infrastructure` (lokales Tool, keine Verbindung nötig)
 - Testdaten neu erzeugen: `dotnet run --project tools/GenerateTestData`

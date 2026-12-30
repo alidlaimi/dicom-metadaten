@@ -1,0 +1,13 @@
+<Project>
+
+  <!-- Every "dotnet test" also writes its results to artifacts/test-results. The traceability check reads them.
+       The usual TRX format is not enough, because it does not contain the xUnit traits. -->
+  <PropertyGroup>
+    <VSTestLogger>console%3Bverbosity=minimal;xunit%3BLogFilePath=$(MSBuildThisFileDirectory)../artifacts/test-results/$(MSBuildProjectName).xml</VSTestLogger>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="XunitXml.TestLogger" Version="8.1.0" />
+  </ItemGroup>
+
+</Project>

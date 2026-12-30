@@ -35,8 +35,8 @@ export function StudyPage() {
             </dd>
           </dl>
           <h2>Serien ({study.data.series.length})</h2>
-          {study.data.series.map((series, index) => (
-            <Series key={series.id} series={series} number={index + 1} />
+          {study.data.series.map((series) => (
+            <Series key={series.id} series={series} />
           ))}
         </>
       )}
@@ -44,16 +44,14 @@ export function StudyPage() {
   )
 }
 
-function Series({ series, number }: { series: SeriesSummary; number: number }) {
+function Series({ series }: { series: SeriesSummary }) {
   const [isOpen, setIsOpen] = useState(false)
+  // No number in the title: it could be mistaken for the DICOM SeriesNumber, which is not stored.
+  const title = `${series.modality}, ${series.bodyPartExamined ?? 'ohne Körperregion'}`
   return (
-    <section className="card" aria-label={`Serie ${number}`}>
-      <h3>
-        Serie {number}: {series.modality}
-      </h3>
+    <section className="card" aria-label={`Serie ${title}`}>
+      <h3>{title}</h3>
       <dl>
-        <dt>Körperregion</dt>
-        <dd>{formatOptional(series.bodyPartExamined)}</dd>
         <dt>Hersteller</dt>
         <dd>{formatOptional(series.manufacturer)}</dd>
         <dt>Series Instance UID</dt>

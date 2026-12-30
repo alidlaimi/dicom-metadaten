@@ -39,6 +39,7 @@ test('[REQ-001] [REQ-010] [REQ-012] [REQ-015] import, search and detail', async 
 
   await page.getByRole('link', { name: 'Studie 10.03.2025 öffnen' }).click()
   await expect(page.getByRole('heading', { name: 'Serien (1)' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'CT, CHEST' })).toBeVisible()
   await page.getByRole('button', { name: 'Instanzen anzeigen (3)' }).click()
   await expect(page.getByText('512 × 512')).toHaveCount(3)
 

@@ -62,3 +62,15 @@ test('[REQ-015] the button is blocked during the upload', async () => {
   expect(await screen.findByText('Dateien werden importiert …')).toBeTruthy()
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Importieren' }).disabled).toBe(true)
 })
+
+test('[REQ-013] [REQ-015] a request refused by the web server is explained', async () => {
+  mockApi(() => new Response('<html></html>', { status: 413, headers: { 'content-type': 'text/html' } }))
+  renderAt('/import')
+
+  await userEvent.upload(screen.getByLabelText('DICOM-Dateien'), file('a.dcm'))
+  await userEvent.click(screen.getByRole('button', { name: 'Importieren' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Alle Dateien zusammen sind zu gross. Erlaubt sind höchstens 100 MB.',
+  )
+})

@@ -5,7 +5,8 @@ Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code.
 ## Regeln
 
 - Jede Anforderung hat eine feste ID. IDs werden nie neu vergeben.
-- Jede Anforderung ist durch mindestens einen automatischen Test prüfbar. Die CI kontrolliert das ab M6.
+- Jede Anforderung ist durch mindestens einen automatischen Test prüfbar. Die CI kontrolliert das anhand der Testresultate, siehe [rueckverfolgbarkeit.md](rueckverfolgbarkeit.md) und [ADR 003](adr/003-rueckverfolgbarkeit-als-ci-pruefung.md).
+- Die Testebenen sind Unit (`Dicom.Core.Tests`), Integration (`Dicom.Infrastructure.Tests`), API (`Dicom.Api.Tests`), Frontend (Vitest) und E2E (Playwright). Auf jeder genannten Ebene muss es einen bestandenen Test geben.
 - **xUnit-Tests** nennen ihre Anforderung mit `[Trait("Requirement", "REQ-xxx")]`, **Vitest- und Playwright-Tests** mit `[REQ-xxx]` im Testnamen.
 
 ## Übersicht

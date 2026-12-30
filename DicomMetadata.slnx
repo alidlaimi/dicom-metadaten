@@ -8,8 +8,10 @@
     <Project Path="tests/Dicom.Api.Tests/Dicom.Api.Tests.csproj" />
     <Project Path="tests/Dicom.Core.Tests/Dicom.Core.Tests.csproj" />
     <Project Path="tests/Dicom.Infrastructure.Tests/Dicom.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Traceability.Tests/Traceability.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/GenerateTestData/GenerateTestData.csproj" />
+    <Project Path="tools/Traceability/Traceability.csproj" />
   </Folder>
 </Solution>
