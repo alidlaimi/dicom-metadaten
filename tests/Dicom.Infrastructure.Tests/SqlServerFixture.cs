@@ -31,6 +31,8 @@ public sealed class SqlServerFixture : IAsyncLifetime
 
 public sealed class TestDatabase(string connectionString)
 {
+    public string ConnectionString => connectionString;
+
     public DicomDbContext CreateContext(params IInterceptor[] interceptors) =>
         new(new DbContextOptionsBuilder<DicomDbContext>()
             .UseSqlServer(connectionString)

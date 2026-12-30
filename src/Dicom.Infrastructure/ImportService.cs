@@ -5,6 +5,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Dicom.Infrastructure;
 
+/// <summary>One file to import. The name is only a label for the report and is never used as a path.</summary>
+public sealed record ImportSource(string Name, Func<Stream> Open);
+
 /// <summary>Imports DICOM files into the database. Running it again does not create duplicates.</summary>
 public sealed class ImportService(
     DicomDbContext database, DicomMetadataReader reader, ILogger<ImportService> logger)
@@ -13,8 +16,11 @@ public sealed class ImportService(
     // The next attempt then finds all three. One more attempt is spare, for a deadlock.
     private const int MaximumAttempts = 5;
 
-    /// <summary>Imports all *.dcm files of a folder and its subfolders, always in the same order.</summary>
-    public async Task<ImportReport> ImportFolderAsync(string folder, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Imports all *.dcm files of a folder and its subfolders, always in the same order.
+    /// For internal use only: the API must never pass a path from a request (see ADR 002).
+    /// </summary>
+    public Task<ImportReport> ImportFolderAsync(string folder, CancellationToken cancellationToken = default)
     {
         var options = new EnumerationOptions
         {
@@ -24,14 +30,22 @@ public sealed class ImportService(
             AttributesToSkip = 0,
             IgnoreInaccessible = false,
         };
-        var fileNames = Directory.EnumerateFiles(folder, "*.dcm", options)
-            .Select(path => Path.GetRelativePath(folder, path).Replace('\\', '/'))
-            .Order(StringComparer.Ordinal);
+        var sources = Directory.EnumerateFiles(folder, "*.dcm", options)
+            .Select(path => new ImportSource(
+                Path.GetRelativePath(folder, path).Replace('\\', '/'), () => File.OpenRead(path)))
+            .OrderBy(source => source.Name, StringComparer.Ordinal);
 
+        return ImportAsync(sources, cancellationToken);
+    }
+
+    /// <summary>Imports the files in the given order. Folder import and upload both end up here.</summary>
+    public async Task<ImportReport> ImportAsync(
+        IEnumerable<ImportSource> sources, CancellationToken cancellationToken = default)
+    {
         var results = new List<ImportFileResult>();
-        foreach (var fileName in fileNames)
+        foreach (var source in sources)
         {
-            var result = await ImportFileAsync(folder, fileName, cancellationToken);
+            var result = await ImportFileAsync(source, cancellationToken);
             results.Add(result);
 
             // File names may contain patient names, so the log shows only the position (REQ-014).
@@ -48,28 +62,27 @@ public sealed class ImportService(
         return report;
     }
 
-    private async Task<ImportFileResult> ImportFileAsync(
-        string folder, string fileName, CancellationToken cancellationToken)
+    private async Task<ImportFileResult> ImportFileAsync(ImportSource source, CancellationToken cancellationToken)
     {
         DicomReadResult readResult;
         try
         {
-            await using var stream = File.OpenRead(Path.Combine(folder, fileName));
+            await using var stream = source.Open();
             readResult = await reader.ReadAsync(stream, cancellationToken);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new ImportFileResult(fileName, ImportOutcome.Rejected, "File could not be opened", []);
+            return new ImportFileResult(source.Name, ImportOutcome.Rejected, "File could not be opened", []);
         }
 
         if (!readResult.IsSuccess)
         {
-            return new ImportFileResult(fileName, ImportOutcome.Rejected, readResult.RejectionReason, []);
+            return new ImportFileResult(source.Name, ImportOutcome.Rejected, readResult.RejectionReason, []);
         }
 
         var stored = await StoreAsync(readResult.Metadata, cancellationToken);
         return new ImportFileResult(
-            fileName, stored.Outcome, stored.Reason, [.. readResult.Warnings, .. stored.Warnings]);
+            source.Name, stored.Outcome, stored.Reason, [.. readResult.Warnings, .. stored.Warnings]);
     }
 
     private async Task<StoreResult> StoreAsync(InstanceMetadata metadata, CancellationToken cancellationToken)

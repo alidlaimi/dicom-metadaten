@@ -10,6 +10,8 @@ SOUP (Software of Unknown Provenance) ist zugekaufte oder frei verfügbare Softw
 | .NET und ASP.NET Core Runtime | 10.0.16 | MIT | Laufzeit, Web-API, Dependency Injection | Ausfall der Anwendung |
 | Microsoft.EntityFrameworkCore.SqlServer | 10.0.16 | MIT | Datenbankzugriff und Migrationen | Daten falsch gespeichert oder gelesen |
 | Microsoft.AspNetCore.OpenApi | 10.0.16 | MIT | API-Beschreibung | Dokumentation falsch |
+| Swashbuckle.AspNetCore.SwaggerUI | 11.0.1 | MIT | Swagger-Oberfläche, nur in der Entwicklungsumgebung | Dokumentation nicht bedienbar |
+| Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore | 10.0.16 | MIT | Datenbank-Prüfung für `/health` | Ausfall wird nicht gemeldet |
 | SQL Server 2022 (Developer Edition) | CU27 | proprietär | relationale Datenbank | Datenverlust oder Ausfall |
 | react, react-dom | 19.3.1 | MIT | Web-Oberfläche | Anzeige falsch |
 

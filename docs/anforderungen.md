@@ -38,7 +38,7 @@ Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code.
 
 **REQ-004 – Pflicht-Tags.** Pflicht sind PatientID, StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID und Modality. Fehlt eines, ist es leer oder hat es ein ungültiges Format, wird die Datei abgelehnt. Der Grund nennt das betroffene Tag und wird protokolliert.
 
-**REQ-005 – Filter.** Die Filter Modalität, Körperregion, Datum von und Datum bis wirken einzeln und kombiniert. Beide Datumsgrenzen sind eingeschlossen. Studien ohne Datum erscheinen nicht, sobald ein Datumsfilter gesetzt ist.
+**REQ-005 – Filter.** Die Filter Modalität, Körperregion, Datum von und Datum bis wirken einzeln und kombiniert. Modalität und Körperregion gehören zur Serie: Sind beide gesetzt, muss dieselbe Serie beide erfüllen. Beide Datumsgrenzen sind eingeschlossen. Studien ohne Datum erscheinen nicht, sobald ein Datumsfilter gesetzt ist.
 
 **REQ-006 – Positivliste.** Gespeichert werden nur die Werte aus der Tabelle «Erlaubte Tags». Jedes andere Tag wird verworfen, auch Freitext, private Tags und verschachtelte Sequenzen. Ein zusätzliches, unbekanntes Tag verändert das Ergebnis nicht.
 
@@ -48,15 +48,15 @@ Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code.
 
 **REQ-009 – Robustheit.** Eine Datei, die kein lesbares DICOM enthält, wird mit Grund abgelehnt. Alle übrigen Dateien desselben Imports werden normal verarbeitet.
 
-**REQ-010 – Import-Bericht.** Ein Ordner-Import verarbeitet alle Dateien mit der Endung `.dcm`, auch in Unterordnern, in fester, nach Pfad sortierter Reihenfolge. Der Bericht nennt die Anzahl eingelesener, übersprungener und abgelehnter Dateien. Die Summe entspricht der Anzahl verarbeiteter Dateien. Jede übersprungene und jede abgelehnte Datei ist mit Grund aufgeführt. Hinweise zu ungültigen optionalen Werten und zu abweichenden Werten erscheinen ebenfalls im Bericht.
+**REQ-010 – Import-Bericht.** Ein Ordner-Import verarbeitet alle Dateien mit der Endung `.dcm`, auch in Unterordnern, in fester, nach Pfad sortierter Reihenfolge. Bei einem Upload gilt die Reihenfolge der Anfrage, unabhängig von der Dateiendung. Der Bericht nennt die Anzahl eingelesener, übersprungener und abgelehnter Dateien. Die Summe entspricht der Anzahl verarbeiteter Dateien. Jede übersprungene und jede abgelehnte Datei ist mit Grund aufgeführt. Hinweise zu ungültigen optionalen Werten und zu abweichenden Werten erscheinen ebenfalls im Bericht.
 
-**REQ-011 – Eindeutige Zuordnung.** Jede Instanz gehört zu genau einer Serie, jede Serie zu genau einer Studie, jede Studie zu genau einem Pseudonym. Eine Datei wird mit Grund abgelehnt, wenn ihre Studie bereits zu einem anderen Pseudonym ihre Serie, bereits zu einer anderen Studie oder ihre Instanz bereits zu einer anderen Serie gehört. Widersprüche werden vor Doppelungen geprüft: Eine bekannte SOP Instance UID mit anderer Person oder Serie wird abgelehnt, nicht übersprungen.
+**REQ-011 – Eindeutige Zuordnung.** Jede Instanz gehört zu genau einer Serie, jede Serie zu genau einer Studie, jede Studie zu genau einem Pseudonym. Eine Datei wird mit Grund abgelehnt, wenn ihre Studie bereits zu einem anderen Pseudonym, ihre Serie bereits zu einer anderen Studie oder ihre Instanz bereits zu einer anderen Serie gehört. Widersprüche werden vor Doppelungen geprüft: Eine bekannte SOP Instance UID mit anderer Person oder Serie wird abgelehnt, nicht übersprungen.
 
-**REQ-012 – Abruf.** Die API liefert die Studienliste seitenweise mit Gesamtzahl, eine Studie mit ihren Serien und eine Serie mit ihren Instanzen. Eine unbekannte ID ergibt den Status 404.
+**REQ-012 – Abruf.** Die API liefert die Studienliste seitenweise mit Gesamtzahl, fest sortiert (neueste zuerst, Studien ohne Datum am Schluss) und mit höchstens 100 Studien pro Seite, eine Studie mit ihren Serien und eine Serie mit ihren Instanzen. Eine unbekannte ID ergibt den Status 404.
 
-**REQ-013 – Eingabeprüfung.** Ein ungültiges Datum, «Datum von» nach «Datum bis» oder eine ungültige Seitenangabe ergibt den Status 400 im Format ProblemDetails. Die Antwort nennt das betroffene Feld.
+**REQ-013 – Eingabeprüfung.** Ein ungültiges Datum, «Datum von» nach «Datum bis» oder eine ungültige Seitenangabe ergibt den Status 400 im Format ProblemDetails. Die Antwort nennt das betroffene Feld, aber nicht den eingegebenen Wert. Ein Import nimmt nur hochgeladene Dateien an, nie einen Ordnerpfad (siehe [ADR 002](adr/002-import-nur-per-upload.md)): 1 bis 100 Dateien, höchstens 20 MB pro Datei und 100 MB pro Anfrage. Ist die ganze Anfrage zu gross, nennt die Antwort statt eines Feldes die Grenze.
 
-**REQ-014 – Keine Patientendaten in Meldungen.** Weder Logs noch Ablehnungsgründe noch Fehlerantworten enthalten identifizierende Tag-Werte aus den Testdaten. Logs enthalten auch keine Dateinamen, weil diese Patientennamen enthalten können.
+**REQ-014 – Keine Patientendaten in Meldungen.** Weder Logs noch Ablehnungsgründe noch Fehlerantworten enthalten identifizierende Tag-Werte aus den Testdaten. Logs enthalten auch keine Dateinamen, weil diese Patientennamen enthalten können. Ein unerwarteter Fehler ergibt eine neutrale Antwort mit Status 500 ohne Ausnahme-Details; das Log nennt nur den Typ der Ausnahme und die Stelle im Code.
 
 **REQ-015 – Oberfläche.** Im Browser lässt sich eine Datei importieren, der Bericht ansehen, die Studie über Filter finden und ihr Detail öffnen. Während des Ladens und bei Fehlern erscheint eine verständliche Meldung.
 

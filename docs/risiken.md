@@ -13,6 +13,8 @@ Kurze, fiktive Risikoliste nach dem Vorbild von IEC 62304 und ISO 14971. Sie ers
 | RISK-07 | Unvollständige oder defekte Dateien werden unbemerkt übernommen oder ausgelassen. | Lücken im Datenbestand | mittel | Ablehnung mit Grund und vollständiger Bericht | REQ-004, REQ-009, REQ-010 | gering |
 | RISK-08 | Die Suche zeigt falsche oder fehlende Studien. | Falsche Schlüsse aus der Trefferliste | mittel | Getestete Filter, Ablehnung ungültiger Eingaben | REQ-005, REQ-013 | gering; Studien ohne Datum fehlen bei Datumsfiltern bewusst |
 | RISK-09 | Unveränderte Datumswerte und UIDs erlauben eine Verknüpfung mit anderen Systemen. | Person wird wieder erkennbar | mittel | Bewusst akzeptiert; nur synthetische Daten | REQ-008 | **mittel**, siehe unten |
+| RISK-10 | Über den Import werden fremde Dateien des Servers gelesen, oder ein Dateiname dient als Pfad. | Datenabfluss | hoch | Nur Uploads, Dateiname nur als Beschriftung | REQ-013, REQ-014 | gering |
+| RISK-11 | Sehr viele oder sehr grosse Uploads überlasten die Anwendung. | Ausfall | mittel | Grenzen für Anzahl und Grösse | REQ-013 | gering bei lokalem Betrieb |
 
 ## Bewusste Abweichung von DICOM PS3.15
 
@@ -40,3 +42,5 @@ Das Restrisiko ist hier nur tragbar, weil alle Daten synthetisch sind. Für echt
 - **Abgeschnittene Dateien (RISK-07):** Bricht eine Datei erst nach den Pflicht-Tags ab, kann sie als gültig gelten. Dahinter liegende optionale Werte fehlen dann ohne Hinweis. DICOM-Dateien enthalten keine Prüfsumme, an der sich das sicher erkennen liesse.
 - **Der erste Wert gilt (RISK-05):** Bei Widersprüchen bleibt, was zuerst gespeichert wurde. War die erste Datei die falsche, werden danach die richtigen abgelehnt. Der Bericht macht das sichtbar, die Korrektur ist Handarbeit.
 - **Andere Dateiendungen (RISK-07):** Der Ordner-Import beachtet nur `.dcm`. DICOM-Dateien ohne diese Endung werden nicht verarbeitet und nicht gemeldet.
+- **Datenbank-Konto (RISK-10):** Die Anwendung verbindet sich lokal als `sa`, also mit vollen Rechten. Für einen echten Betrieb bräuchte es ein eigenes Konto mit minimalen Rechten.
+- **Protokolle von Bibliotheken (RISK-03):** Eigene Meldungen enthalten keine Dateninhalte. EF Core protokolliert Datenbankfehler aber selbst, und solche Meldungen können gespeicherte Werte wie eine UID nennen. Identifizierende Werte sind zu diesem Zeitpunkt bereits verworfen.
