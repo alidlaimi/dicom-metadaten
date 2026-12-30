@@ -7,7 +7,7 @@ Full-Stack-Anwendung, die Metadaten aus DICOM-Dateien einliest, pseudonymisiert,
 - Backend: .NET 10 (LTS), ASP.NET Core, EF Core 10, fo-dicom. Microsoft-Pakete bleiben auf 10.0.x, weil 11.x kein .NET 10 unterstützt.
 - Datenbank: SQL Server 2022 in Docker, nur an 127.0.0.1 gebunden
 - Frontend: React mit TypeScript, Vite
-- Tests: xUnit, WebApplicationFactory, Testcontainers, später Vitest und Playwright
+- Tests: xUnit, WebApplicationFactory, Testcontainers, Vitest, Playwright
 
 ## Struktur
 
@@ -15,19 +15,21 @@ Full-Stack-Anwendung, die Metadaten aus DICOM-Dateien einliest, pseudonymisiert,
 - `src/Dicom.Infrastructure`: EF Core
 - `src/Dicom.Api`: Web-API
 - `tests/Dicom.Core.Tests`, `tests/Dicom.Infrastructure.Tests`, `tests/Dicom.Api.Tests`
-- `web/`: Frontend
+- `web/`: Frontend (`src/pages` Seiten, `src/api` Zugriff auf die API, `src/translations.ts` deutsche Texte, `e2e` Playwright)
+- `tools/GenerateApiTypes`: erzeugt die TypeScript-Typen, getrennt von `web/` wegen TypeScript 5
 - `tools/GenerateTestData`: erzeugt die synthetischen Dateien in `testdata/`; `testdata/manifest.json` nennt das erwartete Import-Ergebnis
 - `docs/anforderungen.md`, `docs/soup.md`, `docs/risiken.md`, `docs/pseudonymisierung.md`: bei Änderungen mitpflegen
 
 ## Befehle
 
 - Einrichten, auch nach neuen Schlüsseln in `.env.example`: `powershell -ExecutionPolicy Bypass -File scripts/setup.ps1` (ergänzt nur fehlende Schlüssel, gibt nichts aus)
-- **Alles lokal starten:** `powershell -ExecutionPolicy Bypass -File scripts/start-api.ps1` (Datenbank, Migrationen und API; Swagger unter http://localhost:5184/swagger)
+- **Alles lokal starten:** `powershell -ExecutionPolicy Bypass -File scripts/start.ps1` (Datenbank, Migrationen, API und Oberfläche; http://localhost:5173, Swagger unter http://localhost:5184/swagger)
 - Datenbank starten und stoppen: `docker compose up -d --wait`, `docker compose down`
 - Backend: `dotnet build`, `dotnet test` (die Infrastructure- und die API-Tests brauchen ein laufendes Docker)
 - Migration anlegen: `dotnet tool restore`, dann `dotnet ef migrations add <Name> --project src/Dicom.Infrastructure` (lokales Tool, keine Verbindung nötig)
 - Testdaten neu erzeugen: `dotnet run --project tools/GenerateTestData`
-- Frontend, im Ordner `web`: `npm install`, `npm run dev`, `npm run build`, `npm run lint`
+- Frontend, im Ordner `web`: `npm ci`, `npm run build`, `npm run lint`, `npm test` (Vitest), `npm run test:e2e` (Playwright; braucht Docker und einmalig `npx playwright install chromium`)
+- Nach einer Änderung an der API: `powershell -ExecutionPolicy Bypass -File scripts/update-api-types.ps1` (erneuert `web/openapi.json` und `web/src/api/schema.d.ts`, beide nie von Hand ändern)
 
 ## Arbeitsregeln
 
@@ -38,6 +40,12 @@ Full-Stack-Anwendung, die Metadaten aus DICOM-Dateien einliest, pseudonymisiert,
 - Git-Commits macht der Benutzer selbst. Claude schlägt nur die Commit-Nachricht vor.
 - Dokumentation auf Deutsch mit Schweizer Rechtschreibung (immer «ss»). Code, Bezeichner und Kommentare auf Englisch.
 - Ehrlich dokumentieren: keine Konformität behaupten, Zahlen nur aus echten Läufen.
+
+## Tests
+
+- xUnit nennt die Anforderung mit `[Trait("Requirement", "REQ-xxx")]`, Vitest und Playwright mit `[REQ-xxx]` im Testnamen.
+- Eine neue englische Meldung der API braucht eine Übersetzung in `web/src/translations.ts`.
+- Playwright startet einen eigenen, leeren SQL Server mit zufälligem Passwort und Salt. Es nutzt weder `.env` noch die Entwicklungsdatenbank.
 
 ## Sicherheit und Datenschutz, ohne Ausnahme
 

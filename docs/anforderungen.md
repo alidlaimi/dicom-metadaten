@@ -48,7 +48,7 @@ Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code.
 
 **REQ-009 – Robustheit.** Eine Datei, die kein lesbares DICOM enthält, wird mit Grund abgelehnt. Alle übrigen Dateien desselben Imports werden normal verarbeitet.
 
-**REQ-010 – Import-Bericht.** Ein Ordner-Import verarbeitet alle Dateien mit der Endung `.dcm`, auch in Unterordnern, in fester, nach Pfad sortierter Reihenfolge. Bei einem Upload gilt die Reihenfolge der Anfrage, unabhängig von der Dateiendung. Der Bericht nennt die Anzahl eingelesener, übersprungener und abgelehnter Dateien. Die Summe entspricht der Anzahl verarbeiteter Dateien. Jede übersprungene und jede abgelehnte Datei ist mit Grund aufgeführt. Hinweise zu ungültigen optionalen Werten und zu abweichenden Werten erscheinen ebenfalls im Bericht.
+**REQ-010 – Import-Bericht.** Ein Ordner-Import verarbeitet alle Dateien mit der Endung `.dcm`, auch in Unterordnern, in fester, nach Pfad sortierter Reihenfolge. Bei einem Upload gilt die Reihenfolge der Anfrage, unabhängig von der Dateiendung; die Web-Oberfläche sendet die Dateien nach Namen sortiert. Der Bericht nennt die Anzahl eingelesener, übersprungener und abgelehnter Dateien. Die Summe entspricht der Anzahl verarbeiteter Dateien. Jede übersprungene und jede abgelehnte Datei ist mit Grund aufgeführt. Hinweise zu ungültigen optionalen Werten und zu abweichenden Werten erscheinen ebenfalls im Bericht.
 
 **REQ-011 – Eindeutige Zuordnung.** Jede Instanz gehört zu genau einer Serie, jede Serie zu genau einer Studie, jede Studie zu genau einem Pseudonym. Eine Datei wird mit Grund abgelehnt, wenn ihre Studie bereits zu einem anderen Pseudonym, ihre Serie bereits zu einer anderen Studie oder ihre Instanz bereits zu einer anderen Serie gehört. Widersprüche werden vor Doppelungen geprüft: Eine bekannte SOP Instance UID mit anderer Person oder Serie wird abgelehnt, nicht übersprungen.
 
@@ -58,7 +58,7 @@ Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code.
 
 **REQ-014 – Keine Patientendaten in Meldungen.** Weder Logs noch Ablehnungsgründe noch Fehlerantworten enthalten identifizierende Tag-Werte aus den Testdaten. Logs enthalten auch keine Dateinamen, weil diese Patientennamen enthalten können. Ein unerwarteter Fehler ergibt eine neutrale Antwort mit Status 500 ohne Ausnahme-Details; das Log nennt nur den Typ der Ausnahme und die Stelle im Code.
 
-**REQ-015 – Oberfläche.** Im Browser lässt sich eine Datei importieren, der Bericht ansehen, die Studie über Filter finden und ihr Detail öffnen. Während des Ladens und bei Fehlern erscheint eine verständliche Meldung.
+**REQ-015 – Oberfläche.** Im Browser lässt sich eine Datei importieren, der Bericht ansehen, die Studie über Filter finden und ihr Detail öffnen. Laden, Fehler, keine Treffer und eine nicht erreichbare API haben je eine verständliche Meldung auf Deutsch. Suchfilter und Seite stehen in der URL und überstehen Neuladen und Zurück-Taste; eine verspätete Antwort ersetzt nie eine neuere. Alle Felder sind beschriftet und mit der Tastatur bedienbar. Jede Seite weist darauf hin, dass die Daten synthetisch sind und die Anwendung kein Medizinprodukt ist.
 
 ## Erlaubte Tags
 

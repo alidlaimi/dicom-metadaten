@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Dicom.Core.Tests;
 using Dicom.Infrastructure;
 using Dicom.Infrastructure.Tests;
@@ -83,6 +84,28 @@ public sealed class ApiBehaviourTests(SqlServerFixture server)
             ["get /api/series/{id}/instances", "get /api/studies", "get /api/studies/{id}", "get /health", "post /api/imports"],
             operations.Order(StringComparer.Ordinal));
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/swagger/index.html")).StatusCode);
+    }
+
+    /// <summary>
+    /// The TypeScript types of the web interface are generated from web/openapi.json.
+    /// If this test fails, the API has changed: run scripts/update-api-types.ps1.
+    /// </summary>
+    [Fact]
+    public async Task OpenApiFileOfTheWebInterface_MatchesTheApi()
+    {
+        await using var api = new ApiFactory(await server.CreateDatabaseAsync());
+        using var client = api.CreateClient();
+        var document = JsonNode.Parse(await client.GetStringAsync("/openapi/v1.json"))!.AsObject();
+        document.Remove("servers"); // Contains the address of the test server.
+        var current = document.ToJsonString(new JsonSerializerOptions { WriteIndented = true, NewLine = "\n" }) + "\n";
+        var file = Path.Combine(TestData.Root, "..", "web", "openapi.json");
+
+        if (Environment.GetEnvironmentVariable("UPDATE_OPENAPI") == "1")
+        {
+            await File.WriteAllTextAsync(file, current);
+        }
+
+        Assert.Equal(await File.ReadAllTextAsync(file), current);
     }
 
     [Fact]

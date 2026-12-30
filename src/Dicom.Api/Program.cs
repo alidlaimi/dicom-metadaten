@@ -31,13 +31,26 @@ builder.Services
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
         new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 // The OpenAPI document reads these options instead of the controller options.
-builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(
-    new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+    // Numbers are always numbers. The default would describe them as "number or text".
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<UnexpectedExceptionHandler>();
 builder.Services.AddHealthChecks().AddDbContextCheck<DicomDbContext>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddSchemaTransformer((schema, context, _) =>
+{
+    // The API always sends all fields of its own types, so none of them is optional for the client.
+    if (context.JsonTypeInfo.Type.Namespace?.StartsWith("Dicom") == true && schema.Properties is not null)
+    {
+        schema.Required = schema.Properties.Keys.ToHashSet();
+    }
+
+    return Task.CompletedTask;
+}));
 
 var app = builder.Build();
 

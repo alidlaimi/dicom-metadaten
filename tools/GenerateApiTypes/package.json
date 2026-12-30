@@ -1,0 +1,13 @@
+{
+  "name": "generate-api-types",
+  "description": "Separate from web/, because openapi-typescript needs TypeScript 5 and the web interface uses TypeScript 7.",
+  "private": true,
+  "scripts": {
+    "generate": "openapi-typescript ../../web/openapi.json --output ../../web/src/api/schema.d.ts",
+    "check": "openapi-typescript ../../web/openapi.json --output ../../web/src/api/schema.d.ts --check"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

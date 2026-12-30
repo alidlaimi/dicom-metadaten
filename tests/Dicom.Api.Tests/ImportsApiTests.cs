@@ -82,6 +82,33 @@ public sealed class ImportsApiTests(SqlServerFixture server) : IAsyncLifetime
         Assert.DoesNotContain("Muster", body);
     }
 
+    /// <summary>
+    /// The limit for the whole request is enforced by the web server itself, so this test needs the real one (Kestrel).
+    /// Every single file is allowed here. Only the sum is too large.
+    /// </summary>
+    [Fact]
+    [Trait("Requirement", "REQ-013")]
+    [Trait("Requirement", "REQ-014")]
+    public async Task TooLargeRequest_IsRefusedWithTheLimit()
+    {
+        _api.UseKestrel(0); // 0: any free port
+        using var client = _api.CreateClient();
+        // The client asks before it sends the content. Otherwise the server may close the connection too early.
+        client.DefaultRequestHeaders.ExpectContinue = true;
+        var file = new byte[ImportsController.MaximumFileSize - 1];
+        using var content = ApiFactory.CreateUpload([.. Enumerable.Repeat(("Muster^Max.dcm", file), 6)]);
+        Assert.True(content.Headers.ContentLength > ImportsController.MaximumRequestSize);
+
+        var response = await client.PostAsync("/api/imports", content);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains($"The max request body size is {ImportsController.MaximumRequestSize} bytes", body);
+        Assert.DoesNotContain("Muster", body);
+        Assert.All(_api.Logs, message => Assert.DoesNotContain("Muster", message));
+    }
+
     private static byte[] Read(string path) => File.ReadAllBytes(Path.Combine(TestData.Root, path));
 
     private async Task<ImportReport> UploadAsync(params (string, byte[])[] files)
