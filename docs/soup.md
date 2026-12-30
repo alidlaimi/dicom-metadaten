@@ -27,6 +27,8 @@ Diese Werkzeuge sind nicht Teil der laufenden Anwendung.
 | coverlet.collector | 6.0.4 | MIT | Testabdeckung messen |
 | Testcontainers.MsSql | 4.17.0 | MIT | SQL Server für Integrationstests |
 | Microsoft.AspNetCore.Mvc.Testing | 10.0.16 | MIT | API-Tests im Speicher |
+| Microsoft.EntityFrameworkCore.Design | 10.0.16 | MIT | Migrationen anlegen |
+| dotnet-ef (lokales Tool) | 10.0.16 | MIT | Migrationen anlegen |
 | typescript | 7.1.2 | Apache-2.0 | Typprüfung |
 | vite | 8.4.6 | MIT | Frontend bauen |
 | oxlint | 1.100.0 | MIT | Frontend-Code prüfen |

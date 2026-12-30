@@ -9,7 +9,7 @@ Kurze, fiktive Risikoliste nach dem Vorbild von IEC 62304 und ISO 14971. Sie ers
 | RISK-03 | Patientendaten erscheinen in Logs oder Fehlermeldungen. | Verletzung der Privatsphäre | mittel | Meldungen nennen Tag-Namen, nie Tag-Werte; Logs ohne Dateinamen | REQ-014 | gering |
 | RISK-04 | Pseudonyme lassen sich durch Ausprobieren von PatientIDs zurückrechnen. | Person wird wieder erkennbar | hoch | Schlüsselgebundener Hash mit geheimem Salt; ohne Salt kein Start | REQ-007 | gering, solange das Salt geheim bleibt |
 | RISK-05 | Studien oder Serien werden der falschen Person zugeordnet. | Verwechslung | hoch | Widersprüchliche Dateien ablehnen | REQ-011 | gering, siehe unten |
-| RISK-06 | Dieselbe Instanz wird mehrfach gespeichert. | Falsche Anzahl und Treffer | mittel | Eindeutiger Index auf der SOP Instance UID | REQ-003 | gering |
+| RISK-06 | Dieselbe Instanz wird mehrfach gespeichert. | Falsche Anzahl und Treffer | mittel | Prüfung vor dem Speichern und eindeutiger Index auf der SOP Instance UID, auch bei gleichzeitigen Importen | REQ-003 | gering |
 | RISK-07 | Unvollständige oder defekte Dateien werden unbemerkt übernommen oder ausgelassen. | Lücken im Datenbestand | mittel | Ablehnung mit Grund und vollständiger Bericht | REQ-004, REQ-009, REQ-010 | gering |
 | RISK-08 | Die Suche zeigt falsche oder fehlende Studien. | Falsche Schlüsse aus der Trefferliste | mittel | Getestete Filter, Ablehnung ungültiger Eingaben | REQ-005, REQ-013 | gering; Studien ohne Datum fehlen bei Datumsfiltern bewusst |
 | RISK-09 | Unveränderte Datumswerte und UIDs erlauben eine Verknüpfung mit anderen Systemen. | Person wird wieder erkennbar | mittel | Bewusst akzeptiert; nur synthetische Daten | REQ-008 | **mittel**, siehe unten |
@@ -38,3 +38,5 @@ Das Restrisiko ist hier nur tragbar, weil alle Daten synthetisch sind. Für echt
 - **Dateinamen im Import-Bericht (RISK-03):** Der Bericht nennt Dateinamen, damit abgelehnte Dateien auffindbar sind. Enthält ein Dateiname einen Patientennamen, sieht ihn die Person, die importiert.
 - **Keine Anmeldung:** Zugriffsschutz ist nicht Teil des Projekts. Die Anwendung ist nur für den lokalen Betrieb gedacht.
 - **Abgeschnittene Dateien (RISK-07):** Bricht eine Datei erst nach den Pflicht-Tags ab, kann sie als gültig gelten. Dahinter liegende optionale Werte fehlen dann ohne Hinweis. DICOM-Dateien enthalten keine Prüfsumme, an der sich das sicher erkennen liesse.
+- **Der erste Wert gilt (RISK-05):** Bei Widersprüchen bleibt, was zuerst gespeichert wurde. War die erste Datei die falsche, werden danach die richtigen abgelehnt. Der Bericht macht das sichtbar, die Korrektur ist Handarbeit.
+- **Andere Dateiendungen (RISK-07):** Der Ordner-Import beachtet nur `.dcm`. DICOM-Dateien ohne diese Endung werden nicht verarbeitet und nicht gemeldet.

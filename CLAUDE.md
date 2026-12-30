@@ -24,6 +24,7 @@ Full-Stack-Anwendung, die Metadaten aus DICOM-Dateien einliest, pseudonymisiert,
 - Einrichten, auch nach neuen Schlüsseln in `.env.example`: `powershell -ExecutionPolicy Bypass -File scripts/setup.ps1` (ergänzt nur fehlende Schlüssel, gibt nichts aus)
 - Datenbank starten und stoppen: `docker compose up -d --wait`, `docker compose down`
 - Backend: `dotnet build`, `dotnet test` (die Infrastructure-Tests brauchen ein laufendes Docker), `dotnet run --project src/Dicom.Api`
+- Migration anlegen: `dotnet tool restore`, dann `dotnet ef migrations add <Name> --project src/Dicom.Infrastructure` (lokales Tool, keine Verbindung nötig)
 - Testdaten neu erzeugen: `dotnet run --project tools/GenerateTestData`
 - Frontend, im Ordner `web`: `npm install`, `npm run dev`, `npm run build`, `npm run lint`
 

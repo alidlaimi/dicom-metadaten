@@ -34,7 +34,7 @@ Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code.
 
 **REQ-002 – Pseudonymisierung.** Die PatientID wird durch ein Pseudonym ersetzt. Name, Geburtsdatum und alle übrigen identifizierenden Werte werden verworfen. Kein solcher Wert aus den Testdaten kommt im Ergebnis des Einlesens oder in der Datenbank vor.
 
-**REQ-003 – Keine Doppelungen.** Eine Datei mit bereits gespeicherter SOP Instance UID wird übersprungen. Ein zweiter Import derselben Dateien ändert die Anzahl der Datensätze nicht.
+**REQ-003 – Keine Doppelungen.** Eine Datei mit bereits gespeicherter SOP Instance UID wird übersprungen. Ein zweiter Import derselben Dateien ändert die Anzahl der Datensätze nicht. Das gilt auch, wenn zwei Importe gleichzeitig laufen: Keiner der beiden bricht deswegen ab.
 
 **REQ-004 – Pflicht-Tags.** Pflicht sind PatientID, StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID und Modality. Fehlt eines, ist es leer oder hat es ein ungültiges Format, wird die Datei abgelehnt. Der Grund nennt das betroffene Tag und wird protokolliert.
 
@@ -44,13 +44,13 @@ Diese Liste legt fest, was die Software können muss. Sie entsteht vor dem Code.
 
 **REQ-007 – Pseudonyme.** Dieselbe PatientID ergibt mit demselben Salt immer dasselbe Pseudonym, mit einem anderen Salt ein anderes. Verschiedene PatientIDs der Testdaten ergeben verschiedene Pseudonyme. Ohne konfiguriertes Salt startet die Anwendung nicht.
 
-**REQ-008 – Unveränderte Werte.** StudyDate sowie Study, Series und SOP Instance UID stimmen nach dem Speichern exakt mit der Datei überein. Das ist eine bewusste Abweichung von DICOM PS3.15, siehe [risiken.md](risiken.md).
+**REQ-008 – Unveränderte Werte.** StudyDate sowie Study, Series und SOP Instance UID stimmen nach dem Speichern exakt mit der Datei überein. Ausnahme: Weicht das StudyDate einer Datei vom bereits gespeicherten Wert ihrer Studie ab, bleibt der erste Wert, auch wenn er leer ist. Der Import-Bericht enthält dann einen Hinweis mit dem Tag-Namen, nie mit dem Wert. Dasselbe gilt für Modality, BodyPartExamined und Manufacturer innerhalb einer Serie. Das ist eine bewusste Abweichung von DICOM PS3.15, siehe [risiken.md](risiken.md).
 
 **REQ-009 – Robustheit.** Eine Datei, die kein lesbares DICOM enthält, wird mit Grund abgelehnt. Alle übrigen Dateien desselben Imports werden normal verarbeitet.
 
-**REQ-010 – Import-Bericht.** Der Bericht nennt die Anzahl eingelesener, übersprungener und abgelehnter Dateien. Die Summe entspricht der Anzahl verarbeiteter Dateien. Jede übersprungene und jede abgelehnte Datei ist mit Grund aufgeführt.
+**REQ-010 – Import-Bericht.** Ein Ordner-Import verarbeitet alle Dateien mit der Endung `.dcm`, auch in Unterordnern, in fester, nach Pfad sortierter Reihenfolge. Der Bericht nennt die Anzahl eingelesener, übersprungener und abgelehnter Dateien. Die Summe entspricht der Anzahl verarbeiteter Dateien. Jede übersprungene und jede abgelehnte Datei ist mit Grund aufgeführt. Hinweise zu ungültigen optionalen Werten und zu abweichenden Werten erscheinen ebenfalls im Bericht.
 
-**REQ-011 – Eindeutige Zuordnung.** Jede Instanz gehört zu genau einer Serie, jede Serie zu genau einer Studie, jede Studie zu genau einem Pseudonym. Eine Datei wird mit Grund abgelehnt, wenn ihre Studie bereits zu einem anderen Pseudonym oder ihre Serie bereits zu einer anderen Studie gehört.
+**REQ-011 – Eindeutige Zuordnung.** Jede Instanz gehört zu genau einer Serie, jede Serie zu genau einer Studie, jede Studie zu genau einem Pseudonym. Eine Datei wird mit Grund abgelehnt, wenn ihre Studie bereits zu einem anderen Pseudonym ihre Serie, bereits zu einer anderen Studie oder ihre Instanz bereits zu einer anderen Serie gehört. Widersprüche werden vor Doppelungen geprüft: Eine bekannte SOP Instance UID mit anderer Person oder Serie wird abgelehnt, nicht übersprungen.
 
 **REQ-012 – Abruf.** Die API liefert die Studienliste seitenweise mit Gesamtzahl, eine Studie mit ihren Serien und eine Serie mit ihren Instanzen. Eine unbekannte ID ergibt den Status 404.
 

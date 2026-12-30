@@ -2,7 +2,7 @@ name: dicom-metadaten
 
 services:
   db:
-    # Keep this tag in sync with tests/Dicom.Infrastructure.Tests/SqlServerSmokeTests.cs
+    # Keep this tag in sync with tests/Dicom.Infrastructure.Tests/SqlServerFixture.cs
     image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
     environment:
       ACCEPT_EULA: "Y"

@@ -23,4 +23,9 @@
     <ProjectReference Include="..\..\src\Dicom.Infrastructure\Dicom.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Shared helper: one place for the synthetic test data. -->
+    <Compile Include="..\Dicom.Core.Tests\TestData.cs" Link="TestData.cs" />
+  </ItemGroup>
+
 </Project>

@@ -50,7 +50,7 @@ public class DicomMetadataReaderTests
     public async Task InvalidOptionalValue_StaysEmptyAndAddsWarningWithoutValue(string keyword, string value)
     {
         var tag = DicomDictionary.Default[keyword];
-        var dataset = CreateValidDataset();
+        var dataset = TestData.CreateValidDataset();
         dataset.AddOrUpdate(tag, value);
 
         var result = await ReadAsync(dataset);
@@ -65,7 +65,7 @@ public class DicomMetadataReaderTests
     [Trait("Requirement", "REQ-001")]
     public async Task ZeroRowsAndColumns_AreInvalid()
     {
-        var dataset = CreateValidDataset();
+        var dataset = TestData.CreateValidDataset();
         dataset.AddOrUpdate(DicomTag.Rows, (ushort)0);
         dataset.AddOrUpdate(DicomTag.Columns, (ushort)0);
 
@@ -101,7 +101,7 @@ public class DicomMetadataReaderTests
     [InlineData("Modality")]
     public async Task EmptyRequiredTag_IsRejected(string keyword)
     {
-        var dataset = CreateValidDataset();
+        var dataset = TestData.CreateValidDataset();
 
         var result = await ReadAsync(dataset, DicomDictionary.Default[keyword], "");
 
@@ -117,7 +117,7 @@ public class DicomMetadataReaderTests
     [InlineData("Modality")]
     public async Task InvalidRequiredValue_IsRejectedWithoutValue(string keyword)
     {
-        var dataset = CreateValidDataset();
+        var dataset = TestData.CreateValidDataset();
 
         var result = await ReadAsync(dataset, DicomDictionary.Default[keyword], "Muster^Max");
 
@@ -159,28 +159,13 @@ public class DicomMetadataReaderTests
     [Trait("Requirement", "REQ-014")]
     public async Task NoIdentifyingValue_AppearsInAnyResult()
     {
-        var identifyingValues = new HashSet<string>();
+        var identifyingValues = await TestData.ReadIdentifyingValuesAsync();
         var results = new StringBuilder();
         foreach (var entry in TestData.ReadManifest())
         {
             results.AppendLine(ToJson(await TestData.ReadAsync(entry.Path)));
-
-            if (entry.Reason != "Not a readable DICOM file")
-            {
-                var file = await DicomFile.OpenAsync(Path.Combine(TestData.Root, entry.Path));
-                CollectIdentifyingValues(file.Dataset, identifyingValues);
-            }
         }
 
-        // Guards against a test that passes only because it searched for nothing.
-        Assert.Superset(
-            new HashSet<string>
-            {
-                "Muster", "Max", "Jürg", "TEST-0001", "OLD-TEST-0001", "19700115",
-                "Musterstrasse 1, 0000 Musterhausen", "Spital Musterhausen", "Zuweiser", "ACC-0001",
-                "Kontrolle Muster Max",
-            },
-            identifyingValues);
         Assert.Contains("CHEST", results.ToString());
         Assert.All(identifyingValues, value => Assert.DoesNotContain(value, results.ToString()));
     }
@@ -189,8 +174,8 @@ public class DicomMetadataReaderTests
     [Trait("Requirement", "REQ-006")]
     public async Task TagsOutsideTheAllowList_DoNotChangeTheResult()
     {
-        var expected = await ReadAsync(CreateValidDataset());
-        var dataset = CreateValidDataset();
+        var expected = await ReadAsync(TestData.CreateValidDataset());
+        var dataset = TestData.CreateValidDataset();
         dataset.Add(DicomTag.PatientComments, "Muster^Max");
         dataset.Add(DicomTag.StationName, "Muster^Max");
         dataset.Add(DicomTag.OtherPatientIDsSequence, new DicomDataset { { DicomTag.PatientID, "OLD-1" } });
@@ -214,45 +199,6 @@ public class DicomMetadataReaderTests
         ];
 
         Assert.Equal(allowed.Order(), typeof(InstanceMetadata).GetProperties().Select(p => p.Name).Order());
-    }
-
-    private static void CollectIdentifyingValues(DicomDataset dataset, HashSet<string> values)
-    {
-        // PatientSex is left out: a single letter would match by accident. The allow list test covers it.
-        DicomTag[] tags =
-        [
-            DicomTag.PatientID, DicomTag.PatientName, DicomTag.PatientBirthDate, DicomTag.PatientAddress,
-            DicomTag.InstitutionName, DicomTag.ReferringPhysicianName, DicomTag.AccessionNumber,
-            DicomTag.StudyDescription,
-        ];
-        foreach (var tag in tags.Where(dataset.Contains))
-        {
-            var value = dataset.GetString(tag);
-            values.Add(value);
-            // Also search for first and last name separately.
-            values.UnionWith(value.Split('^', StringSplitOptions.RemoveEmptyEntries));
-        }
-
-        if (dataset.TryGetSequence(DicomTag.OtherPatientIDsSequence, out var sequence))
-        {
-            foreach (var item in sequence)
-            {
-                CollectIdentifyingValues(item, values);
-            }
-        }
-    }
-
-    private static DicomDataset CreateValidDataset()
-    {
-        // NotValidated allows invalid values, as they occur in real files.
-        var dataset = new DicomDataset().NotValidated();
-        dataset.Add(DicomTag.SOPClassUID, DicomUID.CTImageStorage);
-        dataset.Add(DicomTag.SOPInstanceUID, "1.2.3.1");
-        dataset.Add(DicomTag.StudyInstanceUID, "1.2.3.2");
-        dataset.Add(DicomTag.SeriesInstanceUID, "1.2.3.3");
-        dataset.Add(DicomTag.PatientID, "TEST-0001");
-        dataset.Add(DicomTag.Modality, "CT");
-        return dataset;
     }
 
     private static async Task<DicomReadResult> ReadAsync(
